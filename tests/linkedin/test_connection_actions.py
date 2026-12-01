@@ -371,7 +371,7 @@ class TestConnectWithPerson:
             result = await actions.connect_with_person("testuser")
 
         assert result["status"] == "connected"
-        assert "State after send: pending" in result["message"]
+        assert "Confirmed: profile now shows Pending" in result["message"]
 
     async def test_invitation_is_pending_reads_the_sent_page(self, mock_page):
         """The helper navigates to the sent page and asks the page for the anchor."""
