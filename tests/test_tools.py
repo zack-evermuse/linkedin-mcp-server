@@ -49,6 +49,7 @@ def _make_mock_extractor(result: dict) -> MagicMock:
     mock.get_job_apply_url = AsyncMock(return_value=result)
     mock.dismiss_job = AsyncMock(return_value=result)
     mock.get_easy_apply_form = AsyncMock(return_value=result)
+    mock.submit_easy_apply = AsyncMock(return_value=result)
     mock.search_people = AsyncMock(return_value=result)
     mock.get_sidebar_profiles = AsyncMock(return_value=result)
     mock.get_inbox = AsyncMock(return_value=result)
@@ -172,6 +173,12 @@ def serve_extractor(monkeypatch: pytest.MonkeyPatch) -> Callable[[Any], AsyncMoc
             "job_id is not a LinkedIn id",
         ),
         (
+            "job",
+            "submit_easy_apply",
+            {"job_id": "/feed/", "confirm_submit": True},
+            "job_id is not a LinkedIn id",
+        ),
+        (
             "post",
             "search_posts",
             {"keywords": "python", "date_posted": "last-year"},
@@ -262,6 +269,18 @@ def serve_extractor(monkeypatch: pytest.MonkeyPatch) -> Callable[[Any], AsyncMoc
             },
             "profile_urn is not a LinkedIn id",
         ),
+        (
+            "messaging",
+            "search_conversations",
+            {"keywords": "  "},
+            "keywords",
+        ),
+        (
+            "messaging",
+            "search_conversations",
+            {"keywords": ""},
+            "keywords",
+        ),
     ],
 )
 async def test_invalid_reference_is_rejected_before_extractor(
@@ -312,6 +331,7 @@ _A_VALID_CALL = [
     ("job", "get_saved_jobs", {}),
     ("job", "dismiss_job", {"job_id": "4252026496"}),
     ("job", "get_easy_apply_form", {"job_id": "4252026496"}),
+    ("job", "submit_easy_apply", {"job_id": "4252026496"}),
     ("messaging", "get_inbox", {}),
     ("messaging", "get_conversation", {"linkedin_username": "alice"}),
     ("messaging", "search_conversations", {"keywords": "hello"}),
